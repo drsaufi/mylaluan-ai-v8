@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyLaluan AI V8.5</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="v82 v85">
+    <div class="app-shell">
+        <aside class="sidebar compact-sidebar">
+            <div class="brand-row">
+                <div class="brand-icon">MY</div>
+                <div>
+                    <h1>MyLaluan AI</h1>
+                    <p>Agentic rail disruption coordinator</p>
+                </div>
+            </div>
+            <nav class="side-nav">
+                <a href="#command" class="active">Command</a>
+                <a href="#network-zone">Network</a>
+                <a href="#orchestration-zone">Agents + Tasks</a>
+                <a href="#outputs-zone">Outputs</a>
+                <a href="#explain">Details</a>
+            </nav>
+            <div class="demo-card">
+                <span>Pitch flow</span>
+                <strong>Load → Run → Worsen</strong>
+                <small>Lead with visuals. Details stay below.</small>
+            </div>
+        </aside>
+
+        <main class="main-content v82-main">
+            <section id="command" class="hero v82-hero product-card">
+                <div class="hero-copy">
+                    <span class="kicker">Team AK · Anak Kreatif</span>
+                    <h2>Rail disruption response, coordinated end-to-end.</h2>
+                    <p>MyLaluan AI shows where the incident is, how agents process it, and which teams need to act next.</p>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-muted" onclick="loadFinalDemoScenario()">Load Final Demo Scenario</button>
+                    <button class="btn btn-primary" onclick="runAgent()">Run MyLaluan Agent</button>
+                    <button class="btn btn-danger" onclick="worsenScenario()">Simulate Situation Worsens</button>
+                </div>
+            </section>
+
+            <section class="incident-strip v82-incident product-card" aria-live="polite">
+                <div class="severity-pill neutral" id="severity_pill">Ready</div>
+                <div class="incident-main">
+                    <span>Active incident</span>
+                    <strong id="incident_title">No incident analysed yet</strong>
+                </div>
+                <div class="quick-stat"><span>Score</span><strong id="score_text">—</strong></div>
+                <div class="quick-stat"><span>Pathway</span><strong id="pathway_top">Waiting for agent</strong></div>
+                <div class="quick-stat approval-stat"><span>Approval</span><strong id="approval_top">—</strong></div>
+            </section>
+
+            <section class="v82-workspace">
+                <aside class="control-panel product-card v82-control">
+                    <div class="section-head compact">
+                        <div>
+                            <span class="kicker">Scenario builder</span>
+                            <h3>Incident signal</h3>
+                        </div>
+                    </div>
+                    <div class="form-grid compact-form">
+                        <label>Line<select id="line" onchange="updateStationOptions()">
+                            <option>Kelana Jaya Line</option>
+                            <option>MRT Kajang Line</option>
+                            <option>MRT Putrajaya Line</option>
+                            <option>Ampang Line</option>
+                            <option>Sri Petaling Line</option>
+                            <option>Monorail Line</option>
+                        </select></label>
+                        <label>Issue<select id="issue_type">
+                            <option>Signal Disruption</option>
+                            <option>Power Outage</option>
+                            <option>Technical Fault</option>
+                            <option>Weather-Related Delay</option>
+                            <option>Track Obstruction</option>
+                        </select></label>
+                        <div class="mini-form-row">
+                            <label>Time<select id="time_period"><option>Peak Hour</option><option>Non-Peak Hour</option></select></label>
+                            <label>Delay<select id="delay_minutes"><option value="10">10 min</option><option value="20" selected>20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></label>
+                        </div>
+                        <label>Weather<select id="weather_condition"><option>Clear</option><option selected>Rain</option><option>Heavy Rain</option><option>Thunderstorm</option></select></label>
+                    </div>
+
+                    <details class="station-drawer" open>
+                        <summary>Affected stations <small id="station_count_hint">Select stations.</small></summary>
+                        <div class="station-selector v82-stations">
+                            <div class="selector-title">
+                                <div><span>Selected corridor</span><small>Use search or demo buttons.</small></div>
+                                <button class="mini-btn" onclick="clearStations()" type="button">Clear</button>
+                            </div>
+                            <input id="station_search" class="station-search" placeholder="Search station..." oninput="updateStationOptions(getSelectedStations())" />
+                            <div id="selected_chips" class="selected-chips"></div>
+                            <div id="station_chips" class="station-list"></div>
+                        </div>
+                    </details>
+                </aside>
+
+                <section class="v82-content">
+                    <section id="network-zone" class="network-layout">
+                        <div class="map-card product-card v82-map-card">
+                            <div class="section-head">
+                                <div>
+                                    <span class="kicker">Visual network</span>
+                                    <h3>Affected corridor</h3>
+                                </div>
+                                <div class="legend">
+                                    <span><i class="dot affected"></i>Affected</span>
+                                    <span><i class="dot interchange"></i>Interchange</span>
+                                    <span><i class="dot normal"></i>Normal</span>
+                                </div>
+                            </div>
+                            <div id="rail_visual" class="rail-visual empty-state">Load final demo scenario, then run the agent to highlight the affected corridor.</div>
+                        </div>
+
+                        <aside class="product-card insight-panel">
+                            <div class="section-head compact">
+                                <div>
+                                    <span class="kicker">Incident insight</span>
+                                    <h3>What changed?</h3>
+                                </div>
+                            </div>
+                            <div id="impact_summary" class="impact-row insight-impact">
+                                <div class="impact-tile placeholder">Run agent to generate operational impact.</div>
+                            </div>
+                            <div id="route_options" class="route-options v82-route-options"></div>
+                        </aside>
+                    </section>
+
+                    <section id="orchestration-zone" class="orchestration-layout">
+                        <div class="product-card agent-panel">
+                            <div class="section-head compact">
+                                <div>
+                                    <span class="kicker">Agent orchestration</span>
+                                    <h3>Information flow</h3>
+                                </div>
+                                <span class="safe-pill">Rules decide · LLM drafts</span>
+                            </div>
+                            <div id="agent_flow" class="agent-flow empty-state">Run the agent to visualize multi-agent response flow.</div>
+                        </div>
+
+                        <div class="product-card task-panel">
+                            <div class="section-head compact">
+                                <div>
+                                    <span class="kicker">Coordination layer</span>
+                                    <h3>Team task board</h3>
+                                </div>
+                                <div id="action_count_badge" class="count-badge">0 tasks</div>
+                            </div>
+                            <div id="action_cards" class="task-board empty-state">No actions generated yet.</div>
+                        </div>
+                    </section>
+
+                    <section id="outputs-zone" class="outputs-layout">
+                        <div class="product-card comms-panel">
+                            <div class="section-head compact">
+                                <div>
+                                    <span class="kicker">Comms output</span>
+                                    <h3>Generated response pack</h3>
+                                </div>
+                                <span id="approval_badge" class="approval-badge">Review</span>
+                            </div>
+                            <div class="comms-tabs">
+                                <article><span>Passenger</span><p id="advisory">Passenger advisory will appear here after agent run.</p></article>
+                                <article><span>Station Staff</span><p id="staff_instruction">Station staff instruction will appear here after agent run.</p></article>
+                            </div>
+                        </div>
+
+                        <div class="product-card execution-panel">
+                            <div class="section-head compact">
+                                <div>
+                                    <span class="kicker">Execution</span>
+                                    <h3>Action log</h3>
+                                </div>
+                            </div>
+                            <div id="action_log" class="action-log v82-log"></div>
+                        </div>
+
+                        <div class="product-card llm-card v82-llm-panel">
+                            <div class="section-head compact">
+                                <div>
+                                    <span class="kicker">Hybrid AI layer</span>
+                                    <h3>Comms Agent</h3>
+                                </div>
+                                <span id="llm_badge" class="llm-badge">Template fallback</span>
+                            </div>
+                            <div class="llm-meta">
+                                <div><span>Mode</span><strong id="llm_mode">Waiting</strong></div>
+                                <div><span>Provider</span><strong id="llm_provider">—</strong></div>
+                            </div>
+                            <p id="operations_brief">Operations brief will appear here after agent run.</p>
+                            <div id="llm_guardrails" class="guardrail-list"></div>
+                        </div>
+                    </section>
+
+                    <section id="explain" class="explain-grid v82-details">
+                        <details class="product-card">
+                            <summary><span>Why the agent decided this</span><strong>Reasoning factors</strong></summary>
+                            <div id="reasoning" class="reasoning-list empty-state">Run the agent to view scoring factors.</div>
+                        </details>
+                        <details class="product-card">
+                            <summary><span>Network coverage</span><strong>Expanded station reference</strong></summary>
+                            <div id="network_coverage" class="coverage-grid empty-state">Select a line to view network coverage.</div>
+                            <p class="small-note">MVP approach: full line station selector for network grounding, focused corridor visual for operator clarity.</p>
+                        </details>
+                        <details class="product-card">
+                            <summary><span>Integration</span><strong>Live/open-data readiness</strong></summary>
+                            <div id="integration_status" class="integration-grid empty-state">Run the agent to check integration status.</div>
+                            <p class="small-note">Safe claim: official/open-data readiness with fallback handling. Disruption events remain controlled for repeatable demo.</p>
+                        </details>
+                    </section>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
